@@ -5,6 +5,7 @@ import {
   type Conversation,
   type Message,
   createConversation,
+  deleteConversation,
   getConversation,
   listConversations,
   updateSystemPrompt,
@@ -86,6 +87,24 @@ export default function Home() {
     }
   }
 
+  // Delete a conversation after confirmation
+  async function removeConversation(id: number) {
+    if (!window.confirm("Delete this conversation?")) return;
+    setError(null);
+    try {
+      await deleteConversation(id);
+      // If the open conversation was deleted, go back to the empty view
+      if (id === activeId) {
+        setActiveId(null);
+        setMessages([]);
+        setSystemPrompt("");
+      }
+      await refreshList();
+    } catch {
+      setError("Could not delete the conversation.");
+    }
+  }
+
   async function send() {
     const content = input.trim();
     if (activeId === null || content === "" || streaming) return;
@@ -134,14 +153,15 @@ export default function Home() {
         <button className="new" onClick={newChat}>
           + New chat
         </button>
-        {conversations.map((c) => (
-          <button
-            key={c.id}
-            className={`conv ${c.id === activeId ? "active" : ""}`}
-            onClick={() => openConversation(c.id)}
-          >
-            {c.title} #{c.id}
-          </button>
+        {conversations.map((c, index) => (
+          <div key={c.id} className={`conv-row ${c.id === activeId ? "active" : ""}`}>
+            <button className="conv" onClick={() => openConversation(c.id)}>
+              {c.title} #{conversations.length - index}
+            </button>
+            <button className="del" title="Delete" onClick={() => removeConversation(c.id)}>
+              ×
+            </button>
+          </div>
         ))}
       </aside>
 

@@ -26,7 +26,7 @@ export function createAnthropicProvider(): Provider {
   const model = process.env.MODEL ?? "claude-haiku-5-5";
   const client = new Anthropic({
     apiKey,
-    timeout: 60_000, // fail instead of hanging forever
+    timeout:60_000, // fail instead of hanging forever
     maxRetries: 1,
   });
 

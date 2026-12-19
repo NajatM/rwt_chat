@@ -41,3 +41,8 @@ export const updateSystemPrompt = (id: number, systemPrompt: string) =>
     method: "PATCH",
     body: JSON.stringify({ system_prompt: systemPrompt }),
   });
+// Delete a conversation (the API answers 204 with no body)
+export async function deleteConversation(id: number): Promise<void> {
+  const res = await fetch(`/api/conversations/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+}
