@@ -26,5 +26,20 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    build: ./web
+    environment:
+      # Server-side address of the API (not exposed to the browser)
+      API_URL: http://api:3001
+      # Detect file changes inside a mounted folder
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./web/src:/app/src
+      - ./web/public:/app/public
+    depends_on:
+      - api
+
 volumes:
   pgdata:

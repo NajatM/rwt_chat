@@ -1,6 +1,8 @@
 import express from "express";
 import { pool, initDb } from "./db.js";
 import { conversationsRouter } from "./conversations.js";
+import { chatRouter } from "./chat.js";
+import { createAnthropicProvider } from "./llm.js";
 
 const app = express();
 
@@ -15,7 +17,11 @@ app.get("/health", async (_req, res) => {
 
 app.use("/conversations", conversationsRouter);
 
-// Global error handler: Express 5 forwards errors from async handlers here
+// Real LLM provider; needs ANTHROPIC_API_KEY in .env
+app.use("/conversations", chatRouter(createAnthropicProvider()));
+
+// Global error handler: Express 5 forwards errors from async handlers here.
+// It must stay after all routes.
 app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(err);
