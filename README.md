@@ -16,11 +16,11 @@ Browser -> Next.js (:3000) -> Express (:3001) -> Anthropic API
                               PostgreSQL
 
 - The API key lives only in the Express container. The browser calls `/api/...`,
-  and Next.js forwards it to Express (`rewrites` in `next.config.ts`).
+  and Next.js forwards it to Express (`rewrites` in `web/next.config.ts`).
 - `POST /conversations/:id/messages` saves the user message, loads the history,
   trims it, streams the reply as Server-Sent Events (`token`, `error`, `done`),
   then saves the reply and logs token usage in `usage_logs`.
-- Conversations and messages are stored in PostgreSQL; each conversation has
+- Conversations and messages are stored in PostgreSQL. Each conversation has
   its own system prompt, sent in the `system` field of every request.
 
 ## Context handling
@@ -37,7 +37,7 @@ details. The trade-off is that very old messages are forgotten by the model
 ## Error handling
 
 Provider errors are converted to clear messages and sent as an SSE `error`
-event: 429 (rate limit), timeout (60 s) and 5xx/outage. The server never crashes.
+event: 429 (rate limit), timeout (60 s) and 5xx/outage. The server does not crash.
 
 ## Token usage
 
